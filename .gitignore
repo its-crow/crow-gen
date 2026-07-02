@@ -219,3 +219,6 @@ __marimo__/
 
 # venv
 .venv
+
+# AI models
+models
