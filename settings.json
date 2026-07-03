@@ -1,0 +1,17 @@
+{
+  "hf_model_id": "segmind/tiny-sd",
+  "selected_model": "segmind/tiny-sd [Diffusers]",
+  "output_dir": "C:\\Users\\crow\\Documents\\GitHub\\crow-gen\\outputs",
+  "filename": "image",
+  "width": 512,
+  "height": 512,
+  "steps": 4,
+  "cfg": 7.0,
+  "seed": "random",
+  "prompt": "sketch of an anthropomorphic norweigien forest cat in his magical mystery emporium",
+  "negative_prompt": "blurry, low quality, watermark, text",
+  "prompt_history": [
+    "sketch of an anthropomorphic norweigien forest cat in his magical mystery emporium",
+    "a cinematic fantasy book cover, mysterious magical shop at night, highly detailed"
+  ]
+}
