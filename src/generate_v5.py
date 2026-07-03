@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox
 APP_DIR = Path(__file__).resolve().parent.parent if Path(__file__).resolve().parent.name == "src" else Path(__file__).resolve().parent
 MODELS_DIR = APP_DIR / "models"
 OUTPUTS_DIR = APP_DIR / "outputs"
-SETTINGS_FILE = APP_DIR / "settings.json"
+SETTINGS_FILE = APP_DIR / ".settings/settings.json"
 HF_HOME_DIR = MODELS_DIR / ".hf_home"
 HF_CACHE_DIR = MODELS_DIR / ".hf_hub_cache"
 
