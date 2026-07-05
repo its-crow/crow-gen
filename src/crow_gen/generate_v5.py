@@ -9,7 +9,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
-APP_DIR = Path(__file__).resolve().parent.parent if Path(__file__).resolve().parent.name == "src" else Path(__file__).resolve().parent
+APP_DIR = (
+    Path(__file__).resolve().parent.parent
+    if Path(__file__).resolve().parent.name == "src"
+    else Path(__file__).resolve().parent
+)
 MODELS_DIR = APP_DIR / "models"
 OUTPUTS_DIR = APP_DIR / "outputs"
 SETTINGS_FILE = APP_DIR / ".settings/settings.json"
@@ -26,7 +30,8 @@ os.environ.setdefault("HF_HUB_CACHE", str(HF_CACHE_DIR))
 
 import customtkinter as ctk
 import torch
-from diffusers import DiffusionPipeline, FluxPipeline, StableDiffusionXLPipeline
+from diffusers import (DiffusionPipeline, FluxPipeline,
+                       StableDiffusionXLPipeline)
 from huggingface_hub import HfApi, hf_hub_download
 
 ctk.set_appearance_mode("dark")
@@ -110,8 +115,14 @@ class LocalImageGenerator(ctk.CTk):
         self.download_cancel_requested = False
 
         self.model_var = ctk.StringVar()
-        self.hf_model_var = ctk.StringVar(value=self.settings.get("hf_model_id", "stabilityai/stable-diffusion-xl-base-1.0"))
-        self.output_var = ctk.StringVar(value=self.settings.get("output_dir", str(OUTPUTS_DIR)))
+        self.hf_model_var = ctk.StringVar(
+            value=self.settings.get(
+                "hf_model_id", "stabilityai/stable-diffusion-xl-base-1.0"
+            )
+        )
+        self.output_var = ctk.StringVar(
+            value=self.settings.get("output_dir", str(OUTPUTS_DIR))
+        )
         self.filename_var = ctk.StringVar(value=self.settings.get("filename", "image"))
         self.width_var = ctk.StringVar(value=str(self.settings.get("width", 1024)))
         self.height_var = ctk.StringVar(value=str(self.settings.get("height", 1024)))
@@ -127,7 +138,9 @@ class LocalImageGenerator(ctk.CTk):
         root = ctk.CTkScrollableFrame(self)
         root.pack(fill="both", expand=True, padx=14, pady=14)
 
-        title = ctk.CTkLabel(root, text="Crow Gen", font=ctk.CTkFont(size=28, weight="bold"))
+        title = ctk.CTkLabel(
+            root, text="Crow Gen", font=ctk.CTkFont(size=28, weight="bold")
+        )
         title.pack(anchor="w", padx=14, pady=(12, 4))
 
         subtitle = ctk.CTkLabel(
@@ -136,7 +149,9 @@ class LocalImageGenerator(ctk.CTk):
         )
         subtitle.pack(anchor="w", padx=14, pady=(0, 8))
 
-        self.gpu_info_label = ctk.CTkLabel(root, text=self.get_gpu_info_text(), font=ctk.CTkFont(size=12))
+        self.gpu_info_label = ctk.CTkLabel(
+            root, text=self.get_gpu_info_text(), font=ctk.CTkFont(size=12)
+        )
         self.gpu_info_label.pack(anchor="w", padx=16, pady=(0, 10))
 
         model_row = ctk.CTkFrame(root)
@@ -152,38 +167,71 @@ class LocalImageGenerator(ctk.CTk):
         )
         self.model_box.pack(side="left", fill="x", expand=True, padx=8)
 
-        self.refresh_button = ctk.CTkButton(model_row, text="Refresh", width=80, command=self.refresh_models)
+        self.refresh_button = ctk.CTkButton(
+            model_row, text="Refresh", width=80, command=self.refresh_models
+        )
         self.refresh_button.pack(side="left", padx=4)
-        self.verify_button = ctk.CTkButton(model_row, text="Verify", width=80, command=self.start_verify_selected_model)
+        self.verify_button = ctk.CTkButton(
+            model_row, text="Verify", width=80, command=self.start_verify_selected_model
+        )
         self.verify_button.pack(side="left", padx=4)
-        self.open_folder_button = ctk.CTkButton(model_row, text="Open Folder", width=100, command=self.open_selected_model_folder)
+        self.open_folder_button = ctk.CTkButton(
+            model_row,
+            text="Open Folder",
+            width=100,
+            command=self.open_selected_model_folder,
+        )
         self.open_folder_button.pack(side="left", padx=4)
-        self.load_button = ctk.CTkButton(model_row, text="Load", width=80, command=self.start_load_selected_model)
+        self.load_button = ctk.CTkButton(
+            model_row, text="Load", width=80, command=self.start_load_selected_model
+        )
         self.load_button.pack(side="left", padx=4)
-        self.unload_button = ctk.CTkButton(model_row, text="Unload", width=80, command=self.unload_model)
+        self.unload_button = ctk.CTkButton(
+            model_row, text="Unload", width=80, command=self.unload_model
+        )
         self.unload_button.pack(side="left", padx=4)
-        self.delete_button = ctk.CTkButton(model_row, text="Delete", width=80, fg_color="#8a1f1f", hover_color="#a82626", command=self.delete_selected_model)
+        self.delete_button = ctk.CTkButton(
+            model_row,
+            text="Delete",
+            width=80,
+            fg_color="#8a1f1f",
+            hover_color="#a82626",
+            command=self.delete_selected_model,
+        )
         self.delete_button.pack(side="left", padx=4)
 
-        self.model_info_label = ctk.CTkLabel(root, text="No model selected", font=ctk.CTkFont(size=12))
+        self.model_info_label = ctk.CTkLabel(
+            root, text="No model selected", font=ctk.CTkFont(size=12)
+        )
         self.model_info_label.pack(anchor="w", padx=22, pady=(0, 8))
 
         download_row = ctk.CTkFrame(root)
         download_row.pack(fill="x", padx=14, pady=6)
 
-        ctk.CTkLabel(download_row, text="Hugging Face ID").pack(side="left", padx=(8, 8))
+        ctk.CTkLabel(download_row, text="Hugging Face ID").pack(
+            side="left", padx=(8, 8)
+        )
         self.hf_entry = ctk.CTkEntry(download_row, textvariable=self.hf_model_var)
         self.hf_entry.pack(side="left", fill="x", expand=True, padx=8)
-        self.check_button = ctk.CTkButton(download_row, text="Check Model", width=110, command=self.start_check_model)
+        self.check_button = ctk.CTkButton(
+            download_row, text="Check Model", width=110, command=self.start_check_model
+        )
         self.check_button.pack(side="left", padx=4)
-        self.download_button = ctk.CTkButton(download_row, text="Download", width=100, command=self.start_download)
+        self.download_button = ctk.CTkButton(
+            download_row, text="Download", width=100, command=self.start_download
+        )
         self.download_button.pack(side="left", padx=4)
-        self.cancel_download_button = ctk.CTkButton(download_row, text="Cancel Download", width=130, command=self.cancel_download)
+        self.cancel_download_button = ctk.CTkButton(
+            download_row,
+            text="Cancel Download",
+            width=130,
+            command=self.cancel_download,
+        )
         self.cancel_download_button.pack(side="left", padx=4)
 
         hint = ctk.CTkLabel(
             root,
-            text="Paste a Diffusers text-to-image repo like stabilityai/stable-diffusion-xl-base-1.0 or black-forest-labs/FLUX.1-schnell.",
+            text="Paste a Diffusers",
             font=ctk.CTkFont(size=12),
         )
         hint.pack(anchor="w", padx=22, pady=(0, 6))
@@ -194,7 +242,9 @@ class LocalImageGenerator(ctk.CTk):
         self.progress_bar = ctk.CTkProgressBar(progress_row)
         self.progress_bar.pack(fill="x", expand=True, side="left", padx=10, pady=10)
         self.progress_bar.set(0)
-        self.progress_label = ctk.CTkLabel(progress_row, text="Idle", width=360, anchor="w")
+        self.progress_label = ctk.CTkLabel(
+            progress_row, text="Idle", width=360, anchor="w"
+        )
         self.progress_label.pack(side="left", padx=(4, 10))
 
         self.check_result_box = ctk.CTkTextbox(root, height=120)
@@ -205,27 +255,46 @@ class LocalImageGenerator(ctk.CTk):
         prompt_frame = ctk.CTkFrame(root)
         prompt_frame.pack(fill="both", expand=True, padx=14, pady=8)
 
-        ctk.CTkLabel(prompt_frame, text="Prompt").pack(anchor="w", padx=10, pady=(10, 0))
+        ctk.CTkLabel(prompt_frame, text="Prompt").pack(
+            anchor="w", padx=10, pady=(10, 0)
+        )
         self.prompt_box = ctk.CTkTextbox(prompt_frame, height=150)
         self.prompt_box.pack(fill="both", expand=True, padx=10, pady=8)
         self.prompt_box.insert(
             "1.0",
-            self.settings.get("prompt", "a cinematic fantasy book cover, mysterious magical shop at night, highly detailed"),
+            self.settings.get(
+                "prompt",
+                "a cinematic fantasy book cover, mysterious magical shop at night, highly detailed",
+            ),
         )
 
-        ctk.CTkLabel(prompt_frame, text="Negative Prompt").pack(anchor="w", padx=10, pady=(4, 0))
+        ctk.CTkLabel(prompt_frame, text="Negative Prompt").pack(
+            anchor="w", padx=10, pady=(4, 0)
+        )
         self.negative_box = ctk.CTkTextbox(prompt_frame, height=80)
         self.negative_box.pack(fill="x", padx=10, pady=(8, 12))
-        self.negative_box.insert("1.0", self.settings.get("negative_prompt", "blurry, low quality, watermark, text"))
+        self.negative_box.insert(
+            "1.0",
+            self.settings.get(
+                "negative_prompt", "blurry, low quality, watermark, text"
+            ),
+        )
 
         history_row = ctk.CTkFrame(root)
         history_row.pack(fill="x", padx=14, pady=(0, 8))
         ctk.CTkLabel(history_row, text="Recent Prompts").pack(side="left", padx=(8, 8))
         history_values = self.prompt_history or ["<no history>"]
-        self.history_box = ctk.CTkComboBox(history_row, values=history_values, width=600)
+        self.history_box = ctk.CTkComboBox(
+            history_row, values=history_values, width=600
+        )
         self.history_box.set(history_values[0])
         self.history_box.pack(side="left", fill="x", expand=True, padx=8)
-        self.use_prompt_button = ctk.CTkButton(history_row, text="Use Prompt", width=100, command=self.use_selected_history_prompt)
+        self.use_prompt_button = ctk.CTkButton(
+            history_row,
+            text="Use Prompt",
+            width=100,
+            command=self.use_selected_history_prompt,
+        )
         self.use_prompt_button.pack(side="left", padx=4)
 
         options = ctk.CTkFrame(root)
@@ -239,18 +308,28 @@ class LocalImageGenerator(ctk.CTk):
         out_row = ctk.CTkFrame(root)
         out_row.pack(fill="x", padx=14, pady=8)
         ctk.CTkLabel(out_row, text="Output").pack(side="left", padx=(8, 8))
-        ctk.CTkEntry(out_row, textvariable=self.output_var).pack(side="left", fill="x", expand=True, padx=8)
-        ctk.CTkButton(out_row, text="Browse", width=100, command=self.pick_output).pack(side="left", padx=4)
-        ctk.CTkButton(out_row, text="Open Output", width=100, command=self.open_output_folder).pack(side="left", padx=4)
+        ctk.CTkEntry(out_row, textvariable=self.output_var).pack(
+            side="left", fill="x", expand=True, padx=8
+        )
+        ctk.CTkButton(out_row, text="Browse", width=100, command=self.pick_output).pack(
+            side="left", padx=4
+        )
+        ctk.CTkButton(
+            out_row, text="Open Output", width=100, command=self.open_output_folder
+        ).pack(side="left", padx=4)
 
         name_row = ctk.CTkFrame(root)
         name_row.pack(fill="x", padx=14, pady=8)
         ctk.CTkLabel(name_row, text="Filename").pack(side="left", padx=(8, 8))
-        ctk.CTkEntry(name_row, textvariable=self.filename_var).pack(side="left", fill="x", expand=True, padx=8)
+        ctk.CTkEntry(name_row, textvariable=self.filename_var).pack(
+            side="left", fill="x", expand=True, padx=8
+        )
 
         action_row = ctk.CTkFrame(root)
         action_row.pack(fill="x", padx=14, pady=(12, 8))
-        self.generate_button = ctk.CTkButton(action_row, text="Generate", height=44, command=self.start_generation)
+        self.generate_button = ctk.CTkButton(
+            action_row, text="Generate", height=44, command=self.start_generation
+        )
         self.generate_button.pack(side="left", fill="x", expand=True, padx=8, pady=8)
 
         self.status_label = ctk.CTkLabel(root, text="Ready")
@@ -262,7 +341,6 @@ class LocalImageGenerator(ctk.CTk):
         ctk.CTkLabel(box, text=label).pack(anchor="w", padx=8, pady=(6, 0))
         ctk.CTkEntry(box, textvariable=var, width=width).pack(padx=8, pady=(2, 8))
 
-
     def cuda_is_usable(self) -> tuple[bool, str]:
         if not torch.cuda.is_available():
             return False, "CUDA not available"
@@ -271,7 +349,10 @@ class LocalImageGenerator(ctk.CTk):
             sm = f"sm_{major}{minor}"
             arch_list = torch.cuda.get_arch_list()
             if arch_list and sm not in arch_list:
-                return False, f"CUDA device {sm} is not supported by this PyTorch build ({torch.__version__}). Install a newer PyTorch build, or use CPU with a tiny test model."
+                return (
+                    False,
+                    f"CUDA device {sm} is not supported by this PyTorch build ({torch.__version__}). Install a newer PyTorch build, or use CPU with a tiny test model.",
+                )
             # A tiny allocation catches broken CUDA installs early.
             _ = torch.empty((1,), device="cuda")
             return True, f"CUDA ready ({sm})"
@@ -302,7 +383,9 @@ class LocalImageGenerator(ctk.CTk):
         return f"GPU: {gpu_name} | VRAM: {vram_text} | Torch: {torch.__version__} | Backend: {device.upper()} ({backend_reason})"
 
     def refresh_gpu_info(self):
-        self.after(0, lambda: self.gpu_info_label.configure(text=self.get_gpu_info_text()))
+        self.after(
+            0, lambda: self.gpu_info_label.configure(text=self.get_gpu_info_text())
+        )
 
     def set_status(self, text: str):
         self.after(0, lambda t=text: self.status_label.configure(text=t))
@@ -319,6 +402,7 @@ class LocalImageGenerator(ctk.CTk):
             self.progress_bar.configure(mode="indeterminate")
             self.progress_bar.start()
             self.progress_label.configure(text=text)
+
         self.after(0, _go)
 
     def stop_progress(self, text: str = "Idle"):
@@ -330,6 +414,7 @@ class LocalImageGenerator(ctk.CTk):
             self.progress_bar.configure(mode="determinate")
             self.progress_bar.set(0)
             self.progress_label.configure(text=text)
+
         self.after(0, _go)
 
     def set_check_result(self, text: str):
@@ -338,6 +423,7 @@ class LocalImageGenerator(ctk.CTk):
             self.check_result_box.delete("1.0", "end")
             self.check_result_box.insert("1.0", text)
             self.check_result_box.configure(state="disabled")
+
         self.after(0, _go)
 
     def update_history_ui(self):
@@ -363,12 +449,28 @@ class LocalImageGenerator(ctk.CTk):
         self.prompt_box.insert("1.0", selected)
 
     def update_ui_state(self):
-        busy = self.is_loading or self.is_generating or self.is_downloading or self.is_checking or self.is_verifying
+        busy = (
+            self.is_loading
+            or self.is_generating
+            or self.is_downloading
+            or self.is_checking
+            or self.is_verifying
+        )
         selected = self.get_selected_model()
         selected_key = str(selected.path.resolve()) if selected else None
-        selected_is_loaded = selected_key is not None and selected_key == self.loaded_model_key and self.pipe is not None
+        selected_is_loaded = (
+            selected_key is not None
+            and selected_key == self.loaded_model_key
+            and self.pipe is not None
+        )
 
-        can_load = selected is not None and selected.compatible and not selected.incomplete and not busy and not selected_is_loaded
+        can_load = (
+            selected is not None
+            and selected.compatible
+            and not selected.incomplete
+            and not busy
+            and not selected_is_loaded
+        )
         can_generate = selected_is_loaded and not busy
         can_unload = self.pipe is not None and not busy
         can_delete = selected is not None and not busy
@@ -379,17 +481,72 @@ class LocalImageGenerator(ctk.CTk):
         can_verify = selected is not None and not busy
         can_open_model_folder = selected is not None and not busy
 
-        self.after(0, lambda: self.load_button.configure(state="normal" if can_load else "disabled"))
-        self.after(0, lambda: self.generate_button.configure(state="normal" if can_generate else "disabled"))
-        self.after(0, lambda: self.unload_button.configure(state="normal" if can_unload else "disabled"))
-        self.after(0, lambda: self.delete_button.configure(state="normal" if can_delete else "disabled"))
-        self.after(0, lambda: self.refresh_button.configure(state="normal" if can_refresh else "disabled"))
-        self.after(0, lambda: self.download_button.configure(state="normal" if can_download else "disabled"))
-        self.after(0, lambda: self.cancel_download_button.configure(state="normal" if can_cancel else "disabled"))
-        self.after(0, lambda: self.check_button.configure(state="normal" if can_check else "disabled"))
-        self.after(0, lambda: self.verify_button.configure(state="normal" if can_verify else "disabled"))
-        self.after(0, lambda: self.open_folder_button.configure(state="normal" if can_open_model_folder else "disabled"))
-        self.after(0, lambda: self.use_prompt_button.configure(state="normal" if self.prompt_history else "disabled"))
+        self.after(
+            0,
+            lambda: self.load_button.configure(
+                state="normal" if can_load else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.generate_button.configure(
+                state="normal" if can_generate else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.unload_button.configure(
+                state="normal" if can_unload else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.delete_button.configure(
+                state="normal" if can_delete else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.refresh_button.configure(
+                state="normal" if can_refresh else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.download_button.configure(
+                state="normal" if can_download else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.cancel_download_button.configure(
+                state="normal" if can_cancel else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.check_button.configure(
+                state="normal" if can_check else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.verify_button.configure(
+                state="normal" if can_verify else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.open_folder_button.configure(
+                state="normal" if can_open_model_folder else "disabled"
+            ),
+        )
+        self.after(
+            0,
+            lambda: self.use_prompt_button.configure(
+                state="normal" if self.prompt_history else "disabled"
+            ),
+        )
 
         info_text = "No model selected"
         if selected:
@@ -397,7 +554,11 @@ class LocalImageGenerator(ctk.CTk):
             if selected.incomplete:
                 status = "incomplete"
             loaded_suffix = " | LOADED" if selected_is_loaded else ""
-            size_text = f" | size {format_bytes(selected.size_bytes)}" if selected.size_bytes else ""
+            size_text = (
+                f" | size {format_bytes(selected.size_bytes)}"
+                if selected.size_bytes
+                else ""
+            )
             info_text = f"{selected.display_name} | {status}{size_text} | {selected.reason}{loaded_suffix}"
         self.after(0, lambda txt=info_text: self.model_info_label.configure(text=txt))
 
@@ -490,11 +651,21 @@ class LocalImageGenerator(ctk.CTk):
     def assess_local_folder(self, folder: Path):
         incomplete = (folder / DOWNLOAD_MARKER).exists()
         if incomplete:
-            return "unknown", False, "Download is incomplete. Wait for it to finish or delete the model.", True
+            return (
+                "unknown",
+                False,
+                "Download is incomplete. Wait for it to finish or delete the model.",
+                True,
+            )
 
         model_index = folder / "model_index.json"
         if not model_index.exists():
-            return "unknown", False, "Missing model_index.json. Not a complete Diffusers model folder.", False
+            return (
+                "unknown",
+                False,
+                "Missing model_index.json. Not a complete Diffusers model folder.",
+                False,
+            )
 
         kind = self.detect_model_kind(folder)
         rel_files = self.gather_relative_files(folder)
@@ -505,19 +676,30 @@ class LocalImageGenerator(ctk.CTk):
             return kind, False, "No model weight files found.", False
 
         if has_bin and not has_safetensors and not self.torch_allows_bin_loading():
-            return kind, False, f"This model uses .bin weights. Your torch {torch.__version__} blocks loading them. Upgrade torch to >= 2.6 or use a safetensors model.", False
+            return (
+                kind,
+                False,
+                f"This model uses .bin weights. Your torch {torch.__version__} blocks loading them. Upgrade torch to >= 2.6 or use a safetensors model.",
+                False,
+            )
 
         return kind, True, "Ready to load.", False
 
     def assess_download_candidate(self, repo_id: str, filenames):
         if "model_index.json" not in filenames:
-            return False, "This repo does not contain model_index.json, so it does not look like a full Diffusers text-to-image model."
+            return (
+                False,
+                "This repo does not contain model_index.json, so it does not look like a full Diffusers text-to-image model.",
+            )
 
         has_safetensors = any(name.endswith(".safetensors") for name in filenames)
         has_bin = any(name.endswith(".bin") for name in filenames)
 
         if has_bin and not has_safetensors and not self.torch_allows_bin_loading():
-            return False, f"This repo appears to use .bin weights only. Your torch {torch.__version__} blocks loading them. Upgrade torch to >= 2.6 or choose a safetensors model."
+            return (
+                False,
+                f"This repo appears to use .bin weights only. Your torch {torch.__version__} blocks loading them. Upgrade torch to >= 2.6 or choose a safetensors model.",
+            )
 
         return True, "Looks usable."
 
@@ -534,7 +716,10 @@ class LocalImageGenerator(ctk.CTk):
 
         ok, reason = self.assess_download_candidate(repo_id, filenames)
         pipe_guess = "Unknown"
-        if any("flux" in name.lower() for name in filenames) or "flux" in repo_id.lower():
+        if (
+            any("flux" in name.lower() for name in filenames)
+            or "flux" in repo_id.lower()
+        ):
             pipe_guess = "FLUX"
         elif "model_index.json" in filenames:
             pipe_guess = "Diffusers"
@@ -572,17 +757,35 @@ class LocalImageGenerator(ctk.CTk):
         for d in ["scheduler", "tokenizer", "vae"]:
             lines.append(f"{d}/: {'yes' if (model.path / d).exists() else 'no'}")
         rel_files = self.gather_relative_files(model.path)
-        lines.append(f"safetensors files: {sum(1 for f in rel_files if f.endswith('.safetensors'))}")
+        lines.append(
+            f"safetensors files: {sum(1 for f in rel_files if f.endswith('.safetensors'))}"
+        )
         lines.append(f"bin files: {sum(1 for f in rel_files if f.endswith('.bin'))}")
         lines.append(f"Compatible: {'yes' if model.compatible else 'no'}")
         lines.append(f"Reason: {model.reason}")
-        lines.append("Result: READY" if model.compatible and not model.incomplete else "Result: NOT READY")
+        lines.append(
+            "Result: READY"
+            if model.compatible and not model.incomplete
+            else "Result: NOT READY"
+        )
         return "\n".join(lines)
 
     def scan_models(self):
         found = []
         for p in sorted(MODELS_DIR.glob("*.safetensors")):
-            found.append(ModelInfo(f"{p.name}  [SDXL checkpoint]", p, "sdxl_single", "single_file", None, True, "Ready to load.", False, self.calculate_path_size(p)))
+            found.append(
+                ModelInfo(
+                    f"{p.name}  [SDXL checkpoint]",
+                    p,
+                    "sdxl_single",
+                    "single_file",
+                    None,
+                    True,
+                    "Ready to load.",
+                    False,
+                    self.calculate_path_size(p),
+                )
+            )
 
         for p in sorted(MODELS_DIR.iterdir()):
             if not p.is_dir():
@@ -597,8 +800,24 @@ class LocalImageGenerator(ctk.CTk):
             model_id = self.read_model_id(p)
             kind, compatible, reason, incomplete = self.assess_local_folder(p)
             name = model_id or p.name
-            label = "Incomplete" if incomplete else ("FLUX" if kind == "flux" else "Diffusers")
-            found.append(ModelInfo(f"{name} [{label}]", p, kind, "folder", model_id, compatible, reason, incomplete, self.calculate_path_size(p)))
+            label = (
+                "Incomplete"
+                if incomplete
+                else ("FLUX" if kind == "flux" else "Diffusers")
+            )
+            found.append(
+                ModelInfo(
+                    f"{name} [{label}]",
+                    p,
+                    kind,
+                    "folder",
+                    model_id,
+                    compatible,
+                    reason,
+                    incomplete,
+                    self.calculate_path_size(p),
+                )
+            )
         return found
 
     def refresh_models(self):
@@ -655,7 +874,10 @@ class LocalImageGenerator(ctk.CTk):
             messagebox.showerror("Delete model", "No model selected.")
             return
         prompt_name = model.model_id or model.path.name
-        if not messagebox.askyesno("Delete model", f"Delete '{prompt_name}' and all local data?\n\nThis cannot be undone."):
+        if not messagebox.askyesno(
+            "Delete model",
+            f"Delete '{prompt_name}' and all local data?\n\nThis cannot be undone.",
+        ):
             return
         try:
             if self.loaded_model_key == str(model.path.resolve()):
@@ -688,7 +910,9 @@ class LocalImageGenerator(ctk.CTk):
         except Exception as e:
             err = str(e)
             self.stop_progress("Verification failed")
-            self.after(0, lambda err=err: messagebox.showerror("Verification failed", err))
+            self.after(
+                0, lambda err=err: messagebox.showerror("Verification failed", err)
+            )
         finally:
             self.is_verifying = False
             self.after(0, self.update_ui_state)
@@ -749,23 +973,34 @@ class LocalImageGenerator(ctk.CTk):
 
         if model.kind == "flux":
             if device == "cuda":
-                pipe = FluxPipeline.from_pretrained(str(model.path), torch_dtype=torch.bfloat16, local_files_only=True)
+                pipe = FluxPipeline.from_pretrained(
+                    str(model.path), torch_dtype=torch.bfloat16, local_files_only=True
+                )
                 pipe.enable_model_cpu_offload()
                 return pipe
-            pipe = FluxPipeline.from_pretrained(str(model.path), torch_dtype=torch.float32, local_files_only=True)
+            pipe = FluxPipeline.from_pretrained(
+                str(model.path), torch_dtype=torch.float32, local_files_only=True
+            )
             return pipe.to("cpu")
 
         if model.kind == "sdxl_single":
-            pipe = StableDiffusionXLPipeline.from_single_file(str(model.path), torch_dtype=dtype, use_safetensors=True)
+            pipe = StableDiffusionXLPipeline.from_single_file(
+                str(model.path), torch_dtype=dtype, use_safetensors=True
+            )
             return pipe.to(device)
 
-        pipe = DiffusionPipeline.from_pretrained(str(model.path), torch_dtype=dtype, local_files_only=True)
+        pipe = DiffusionPipeline.from_pretrained(
+            str(model.path), torch_dtype=dtype, local_files_only=True
+        )
         return pipe.to(device)
 
     def start_check_model(self):
         repo_id = self.hf_model_var.get().strip()
         if not repo_id or "/" not in repo_id:
-            messagebox.showerror("Invalid model ID", "Use a Hugging Face ID like stabilityai/stable-diffusion-xl-base-1.0")
+            messagebox.showerror(
+                "Invalid model ID",
+                "Use a Hugging Face ID like stabilityai/stable-diffusion-xl-base-1.0",
+            )
             return
         self.is_checking = True
         self.update_ui_state()
@@ -780,7 +1015,13 @@ class LocalImageGenerator(ctk.CTk):
             self.set_status("Model check complete")
             self.stop_progress("Check complete")
             if not ok:
-                self.after(0, lambda: messagebox.showwarning("Model check", "This model does not look compatible.\nSee the check results box for details."))
+                self.after(
+                    0,
+                    lambda: messagebox.showwarning(
+                        "Model check",
+                        "This model does not look compatible.\nSee the check results box for details.",
+                    ),
+                )
         except Exception as e:
             err = str(e)
             self.set_check_result(f"Check failed for {repo_id}\n\n{err}")
@@ -800,7 +1041,10 @@ class LocalImageGenerator(ctk.CTk):
     def start_download(self):
         repo_id = self.hf_model_var.get().strip()
         if not repo_id or "/" not in repo_id:
-            messagebox.showerror("Invalid model ID", "Use a Hugging Face ID like stabilityai/stable-diffusion-xl-base-1.0")
+            messagebox.showerror(
+                "Invalid model ID",
+                "Use a Hugging Face ID like stabilityai/stable-diffusion-xl-base-1.0",
+            )
             return
         self.is_downloading = True
         self.download_cancel_requested = False
@@ -817,7 +1061,9 @@ class LocalImageGenerator(ctk.CTk):
             self.set_status(f"Checking: {repo_id}")
 
             if target_dir.exists() and (target_dir / DOWNLOAD_MARKER).exists():
-                raise RuntimeError("This model folder exists but is incomplete.\n\nDelete it from the app, or delete the folder and download again.")
+                raise RuntimeError(
+                    "This model folder exists but is incomplete.\n\nDelete it from the app, or delete the folder and download again."
+                )
             if target_dir.exists() and not (target_dir / DOWNLOAD_MARKER).exists():
                 raise RuntimeError("That model already exists in your models folder.")
 
@@ -847,7 +1093,11 @@ class LocalImageGenerator(ctk.CTk):
                     raise RuntimeError("Download cancelled by user.")
                 size = getattr(s, "size", 0) or 0
                 self.set_status(f"Downloading {repo_id} ({idx}/{total})")
-                speed_hint = f"{format_bytes(downloaded_est)} / {format_bytes(total_size)}" if total_size else f"{idx}/{total} files"
+                speed_hint = (
+                    f"{format_bytes(downloaded_est)} / {format_bytes(total_size)}"
+                    if total_size
+                    else f"{idx}/{total} files"
+                )
                 self.set_progress_text(f"{idx}/{total}: {filename} | {speed_hint}")
                 self.set_progress_value((idx - 1) / total)
 
@@ -863,13 +1113,17 @@ class LocalImageGenerator(ctk.CTk):
                 downloaded_est += size
                 self.set_progress_value(idx / total)
                 if total_size:
-                    self.set_progress_text(f"{idx}/{total}: {filename} | {format_bytes(min(downloaded_est, total_size))} / {format_bytes(total_size)}")
+                    self.set_progress_text(
+                        f"{idx}/{total}: {filename} | {format_bytes(min(downloaded_est, total_size))} / {format_bytes(total_size)}"
+                    )
 
             marker = target_dir / DOWNLOAD_MARKER
             if marker.exists():
                 marker.unlink()
 
-            kind, compatible, local_reason, incomplete = self.assess_local_folder(target_dir)
+            kind, compatible, local_reason, incomplete = self.assess_local_folder(
+                target_dir
+            )
             if incomplete:
                 raise RuntimeError("Download finished in an incomplete state.")
             if not compatible:
@@ -901,7 +1155,9 @@ class LocalImageGenerator(ctk.CTk):
             else:
                 self.set_status("Download failed")
                 self.stop_progress("Download failed")
-                self.after(0, lambda err=err: messagebox.showerror("Download failed", err))
+                self.after(
+                    0, lambda err=err: messagebox.showerror("Download failed", err)
+                )
             self.after(0, self.refresh_models)
         finally:
             self.is_downloading = False
@@ -926,7 +1182,10 @@ class LocalImageGenerator(ctk.CTk):
     def start_generation(self):
         selected = self.get_selected_model()
         if self.is_downloading:
-            messagebox.showerror("Generate", "A model is still downloading. Wait for it to finish or cancel the download.")
+            messagebox.showerror(
+                "Generate",
+                "A model is still downloading. Wait for it to finish or cancel the download.",
+            )
             return
         if selected is None:
             messagebox.showerror("Generate", "No model selected.")
@@ -953,7 +1212,11 @@ class LocalImageGenerator(ctk.CTk):
                 raise RuntimeError("Prompt is empty.")
             width, height, steps, cfg = self.validate_generation_settings()
             seed_text = self.seed_var.get().strip()
-            seed = random.randint(0, 2**32 - 1) if seed_text.lower() in ("", "random", "rand") else int(seed_text)
+            seed = (
+                random.randint(0, 2**32 - 1)
+                if seed_text.lower() in ("", "random", "rand")
+                else int(seed_text)
+            )
             output_dir = Path(self.output_var.get())
             output_dir.mkdir(parents=True, exist_ok=True)
             base_name = clean_filename(self.filename_var.get())
@@ -968,10 +1231,25 @@ class LocalImageGenerator(ctk.CTk):
 
             if model.kind == "flux":
                 generator = torch.Generator("cpu").manual_seed(seed)
-                image = self.pipe(prompt=prompt, width=width, height=height, num_inference_steps=steps, guidance_scale=cfg, generator=generator).images[0]
+                image = self.pipe(
+                    prompt=prompt,
+                    width=width,
+                    height=height,
+                    num_inference_steps=steps,
+                    guidance_scale=cfg,
+                    generator=generator,
+                ).images[0]
             else:
                 generator = torch.Generator(gen_device).manual_seed(seed)
-                image = self.pipe(prompt=prompt, negative_prompt=negative_prompt, width=width, height=height, num_inference_steps=steps, guidance_scale=cfg, generator=generator).images[0]
+                image = self.pipe(
+                    prompt=prompt,
+                    negative_prompt=negative_prompt,
+                    width=width,
+                    height=height,
+                    num_inference_steps=steps,
+                    guidance_scale=cfg,
+                    generator=generator,
+                ).images[0]
 
             image.save(outfile)
             self.set_status(f"Saved: {outfile}")
@@ -981,7 +1259,9 @@ class LocalImageGenerator(ctk.CTk):
             err = str(e)
             self.set_status("Generation failed")
             self.stop_progress("Generation failed")
-            self.after(0, lambda err=err: messagebox.showerror("Generation failed", err))
+            self.after(
+                0, lambda err=err: messagebox.showerror("Generation failed", err)
+            )
         finally:
             self.is_generating = False
             self.after(0, self.update_ui_state)
