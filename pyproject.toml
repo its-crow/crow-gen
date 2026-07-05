@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crow-gen"
+version = "0.1.0"
+description = "Local Hugging Face / Diffusers image generator with Flux and SDXL support."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "Crow Gen Contributors"},
+]
+keywords = ["diffusers", "flux", "sdxl", "image-generation", "huggingface"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+dependencies = [
+    "torch>=2.0",
+    "diffusers>=0.25.0",
+    "huggingface-hub>=0.19.0",
+    "customtkinter>=5.2",
+    "safetensors>=0.3.1",
+]
+
+[project.scripts]
+crow-gen = "crow_gen.generate_v5:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+indent-width = 4
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["crow_gen"]
+
+[tool.pytest.ini_options]
+addopts = "-ra -q"
